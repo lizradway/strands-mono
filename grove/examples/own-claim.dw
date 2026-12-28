@@ -1,0 +1,15 @@
+// The same `held` predicate under the PINNED default schema (agent scope) and in
+// `unless` position — "only the holder may complete or release it".
+@id("base")
+permit(principal, action, resource);
+
+@id("complete-only-own-claim")
+@scope("agent")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "completed" }
+unless temporal { held(context.input.taskId, 8h) };
+
+@id("release-only-own-claim")
+@scope("agent")
+forbid(principal, action == Action::"release", resource)
+unless temporal { held(context.input.taskId, 8h) };

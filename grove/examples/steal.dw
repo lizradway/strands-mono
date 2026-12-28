@@ -1,0 +1,10 @@
+// `held_by` under an enclosing `exists` — a teammate's claim is protected, the
+// actor's own is not.
+@id("base")
+permit(principal, action, resource);
+
+@id("no-claim-steal")
+@scope("open")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.owner != "" }
+when temporal { exists (u: User). (held_by(context.input.taskId, u, 8h) && u != principal) };

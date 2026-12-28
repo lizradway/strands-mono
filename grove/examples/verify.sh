@@ -28,5 +28,13 @@ echo "── replay approvers >= 2 (quorum): same trace, higher threshold"
 "$D" replay "${common[@]}" --trace approve.log quorum.dw | grep -E '@5 |@15 |@25 '
 
 echo
+echo "── replay held_by: a teammate's claim is protected, the actor's own is not"
+"$D" replay "${common[@]}" --trace steal.log steal.dw | grep -E '@0 |@10 |@20 '
+
+echo
+echo "── validate held under the PINNED default schema (agent scope, unless position)"
+"$D" validate --policy-schema service.cedarschema --macros ../macros.dw own-claim.dw
+
+echo
 echo "── explain: the expansion, informalized"
 "$D" explain "${common[@]}" rules.dw

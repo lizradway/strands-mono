@@ -1,6 +1,6 @@
 // Grove coordination macros.
 //
-// Three `def temporal` definitions covering the four rule shapes a model cannot
+// Four `def temporal` definitions covering the five rule shapes a model cannot
 // draft reliably from a sentence. Every expansion is a policy that already runs
 // on stock @aws/dogwood-wasm — there is no new operator and no engine change.
 //
@@ -16,6 +16,18 @@
 def temporal held(?task, ?w) {
     !Action::"release"::response{ input.taskId: ?task }
       since within ?w Action::"TaskUpdate"::response{ input.taskId: ?task, input.status: "in_progress" }
+};
+
+// `held` with the holder exposed, for rules that must tell a teammate's claim
+// apart from the actor's own.
+//
+// `held` cannot do this: it pins no `callerPrincipal`, so under an unpinned
+// schema it asks whether *anyone* holds the task. Naming the holder is what lets
+// an enclosing `exists (u: User). (… && u != principal)` leave your own claim
+// alone, and `?holder` is range-restricted by the claim event that binds it.
+def temporal held_by(?task, ?holder, ?w) {
+    !Action::"release"::response{ input.taskId: ?task }
+      since within ?w Action::"TaskUpdate"::response{ callerPrincipal: ?holder, input.taskId: ?task, input.status: "in_progress" }
 };
 
 // True when the deciding agent claimed `?task` inside `?w` and nobody has closed
