@@ -1,0 +1,8 @@
+// `held` alone, for an attributable replay verdict stream.
+@id("base")
+permit(principal, action, resource);
+
+@id("no-double-claim")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "in_progress" }
+when temporal { held(context.input.taskId, 8h) };

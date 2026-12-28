@@ -1,0 +1,8 @@
+// `approvers >= 1` — consent.
+@id("base")
+permit(principal, action, resource);
+
+@id("protected-path-needs-review")
+forbid(principal, action in [Action::"Write", Action::"Edit"], resource)
+when { context.input.file_path == "src/billing/rates.ts" }
+unless temporal { approvers(context.input.file_path, context.input.agent, 24h) >= 1 };

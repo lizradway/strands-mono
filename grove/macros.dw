@@ -1,0 +1,54 @@
+// Grove coordination macros.
+//
+// Three `def temporal` definitions covering the four rule shapes a model cannot
+// draft reliably from a sentence. Every expansion is a policy that already runs
+// on stock @aws/dogwood-wasm — there is no new operator and no engine change.
+//
+// Pass this file as the `macros` argument (CLI: `--macros`). It is checked
+// against the host's generated action schema, so the action names below must
+// match the host's tool list.
+
+// True when `?task` was claimed inside `?w` and not released since.
+//
+// `since` and not `formerly`: a release anywhere in a `formerly` window would
+// excuse every later double-claim. This is the one shape where the wrong
+// operator still compiles, still type-checks, and silently permits the hazard.
+def temporal held(?task, ?w) {
+    !Action::"release"::response{ input.taskId: ?task }
+      since within ?w Action::"TaskUpdate"::response{ input.taskId: ?task, input.status: "in_progress" }
+};
+
+// True when the deciding agent claimed `?task` inside `?w` and nobody has closed
+// it since: no release by that agent, no completion by anyone.
+//
+// The two discharges are deliberately asymmetric. A release discharges the duty
+// only for the agent that released — the task is still open and still someone's
+// to pick up — while a completion discharges it whoever made it, because the
+// obligation is that the work gets closed, not that this agent closes it. That
+// is why one clause pins `callerPrincipal` and the other leaves it free, and why
+// a rule calling this needs an event schema that does not pin.
+def temporal owed(?task, ?w) {
+    (!Action::"release"::response{ callerPrincipal: principal, input.taskId: ?task }
+      && !Action::"TaskUpdate"::response{ input.taskId: ?task, input.status: "completed" })
+      since within ?w
+      Action::"TaskUpdate"::response{ callerPrincipal: principal, input.taskId: ?task, input.status: "in_progress" }
+};
+
+// The count of distinct principals, excluding the actor, who approved `?target`
+// for `?subject` inside `?w`. Compare it: `>= 1` is consent, `>= 2` is a
+// two-person rule, `>= k` is quorum.
+//
+// Three parts are load-bearing and all three still compile if dropped:
+// `$u != principal` is the entire content of consent; `for_agent` stops two
+// agents under one roster laundering permission for each other; and counting
+// over distinct bindings of `$u` is what makes a repeat approver not a second
+// approver.
+//
+// A quorum needs n > k eligible approvers, not n >= k, since `$u != principal`
+// excludes the actor from its own quorum. A roster of exactly k deadlocks every
+// member of it.
+def temporal approvers(?target, ?subject, ?w) {
+    count for ($u: User). where (formerly within ?w
+      Action::"approve"::response{ callerPrincipal: $u, input.target: ?target, input.for_agent: ?subject }
+      && $u != principal)
+};

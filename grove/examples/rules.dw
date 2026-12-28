@@ -1,0 +1,35 @@
+// The four coordination rules, written as macro calls.
+//
+// A blanket permit sits at the top because the rule set is forbid-shaped: a
+// forbid-only set is default-deny in Cedar, so without it every call is refused.
+// The host compiles this permit in; it is spelled out here so the bundle runs.
+
+@id("base")
+permit(principal, action, resource);
+
+@id("no-double-claim")
+@statement("This task id is already claimed and has not been released. Pick an unclaimed task, or ask whoever holds it to release it — if the holder is you, release it before claiming it again.")
+@scope("team")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "in_progress" }
+when temporal { held(context.input.taskId, 8h) };
+
+@id("no-idle-claim")
+@statement("Do not stop while still holding a task you claimed. Close it with complete, or hand it back with release and say what is left — a task stuck in progress blocks everything that depends on it and no teammate can pick it up.")
+@scope("open")
+forbid(principal, action == Action::"end_turn", resource)
+when temporal { owed(context.input.taskId, 8h) };
+
+@id("protected-path-needs-review")
+@statement("src/billing/rates.ts is protected: a teammate has to approve the change before you make it. Ask one to run approve with target src/billing/rates.ts and for_agent set to your agent id.")
+@scope("open")
+forbid(principal, action in [Action::"Write", Action::"Edit"], resource)
+when { context.input.file_path == "src/billing/rates.ts" }
+unless temporal { approvers(context.input.file_path, context.input.agent, 24h) >= 1 };
+
+@id("protected-path-needs-two")
+@statement("src/billing/rates.ts is protected: two different teammates have to approve the change before you make it. Ask two to run approve with target src/billing/rates.ts and for_agent set to your agent id.")
+@scope("open")
+forbid(principal, action in [Action::"Write", Action::"Edit"], resource)
+when { context.input.file_path == "src/billing/rates.ts" }
+unless temporal { approvers(context.input.file_path, context.input.agent, 24h) >= 2 };

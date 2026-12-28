@@ -1,0 +1,289 @@
+entity Roster;
+
+  type BashInput = {
+    agent: String,
+    command: String
+  };
+
+  type BashOutput = {  };
+
+  type EditInput = {
+    agent: String,
+    file_path: String
+  };
+
+  type EditOutput = {  };
+
+  type SystemContext = {
+    now: datetime
+  };
+
+  type TaskCreateInput = {
+    agent: String,
+    subject: String
+  };
+
+  type TaskCreateOutput = {  };
+
+  type TaskUpdateInput = {
+    agent: String,
+    owner: String,
+    status: String,
+    taskId: String
+  };
+
+  type TaskUpdateOutput = {  };
+
+  type WriteInput = {
+    agent: String,
+    file_path: String
+  };
+
+  type WriteOutput = {  };
+
+  type acceptInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type acceptOutput = {  };
+
+  type approveInput = {
+    agent: String,
+    for_agent: String,
+    target: String
+  };
+
+  type approveOutput = {  };
+
+  type assignInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type assignOutput = {  };
+
+  type claimInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type claimOutput = {  };
+
+  type completeInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type completeOutput = {  };
+
+  type end_turnInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type end_turnOutput = {  };
+
+  type expandInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type expandOutput = {  };
+
+  type planInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type planOutput = {  };
+
+  type record_findingInput = {
+    agent: String,
+    claim: String,
+    evidence: String,
+    subject: String
+  };
+
+  type record_findingOutput = {  };
+
+  type releaseInput = {
+    agent: String,
+    taskId: String
+  };
+
+  type releaseOutput = {  };
+
+  entity Resource;
+
+  entity User in [Roster];
+
+  action "Bash" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: BashInput,
+      output?: BashOutput,
+      system: SystemContext
+    }
+  };
+
+  action "CallTool" in [Action::"Mcp"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      isOutput: Bool,
+      output?: {      },
+      system: SystemContext
+    }
+  };
+
+  action "Edit" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: EditInput,
+      output?: EditOutput,
+      system: SystemContext
+    }
+  };
+
+  action "Mcp" appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      isOutput: Bool,
+      output?: {      },
+      system: SystemContext
+    }
+  };
+
+  action "TaskCreate" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: TaskCreateInput,
+      output?: TaskCreateOutput,
+      system: SystemContext
+    }
+  };
+
+  action "TaskUpdate" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: TaskUpdateInput,
+      output?: TaskUpdateOutput,
+      system: SystemContext
+    }
+  };
+
+  action "Write" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: WriteInput,
+      output?: WriteOutput,
+      system: SystemContext
+    }
+  };
+
+  action "accept" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: acceptInput,
+      output?: acceptOutput,
+      system: SystemContext
+    }
+  };
+
+  action "approve" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: approveInput,
+      output?: approveOutput,
+      system: SystemContext
+    }
+  };
+
+  action "assign" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: assignInput,
+      output?: assignOutput,
+      system: SystemContext
+    }
+  };
+
+  action "claim" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: claimInput,
+      output?: claimOutput,
+      system: SystemContext
+    }
+  };
+
+  action "complete" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: completeInput,
+      output?: completeOutput,
+      system: SystemContext
+    }
+  };
+
+  action "end_turn" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: end_turnInput,
+      output?: end_turnOutput,
+      system: SystemContext
+    }
+  };
+
+  action "expand" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: expandInput,
+      output?: expandOutput,
+      system: SystemContext
+    }
+  };
+
+  action "plan" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: planInput,
+      output?: planOutput,
+      system: SystemContext
+    }
+  };
+
+  action "record_finding" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: record_findingInput,
+      output?: record_findingOutput,
+      system: SystemContext
+    }
+  };
+
+  action "release" in [Action::"CallTool"] appliesTo {
+    principal: [User],
+    resource: [Resource],
+    context: {
+      input: releaseInput,
+      output?: releaseOutput,
+      system: SystemContext
+    }
+  };
