@@ -1,7 +1,8 @@
 # Grove coordination macros
 
-Four `def temporal` macros covering the five coordination rule shapes a model cannot draft reliably
-from a sentence. They expand to policies that already run on stock Dogwood — **zero new semantics**,
+Four `def temporal` macros covering the coordination rule shapes a model cannot draft reliably from a
+sentence — four of the nine, plus the one composition of two of them that a real rule set needs.
+They expand to policies that already run on stock Dogwood — **zero new semantics**,
 so every rule written with them keeps `validate()`, `preview()`, the explainer, and the ~1 ms
 decision.
 
@@ -19,7 +20,8 @@ the action schema they are checked against.
 | `owed(?task, ?w)` | the deciding agent claimed `?task` inside `?w` and nobody has closed it since | obligations — don't stop holding a claim |
 | `approvers(?target, ?subject, ?w)` | the count of distinct principals, excluding the actor, who approved `?target` for `?subject` inside `?w` | consent at `>= 1`, quorum at `>= k` |
 
-Four macros for five shapes, because consent and quorum are one predicate at two thresholds.
+Four macros for five rules' worth of shape, because consent and quorum are one predicate at two
+thresholds and `held`/`held_by` differ only in whether the holder is exposed.
 
 ## Why each one exists
 
