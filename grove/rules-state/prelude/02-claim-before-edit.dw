@@ -1,0 +1,5 @@
+@id("claim-before-edit")
+@statement("Claim a task before editing files: call claim, or set one to in_progress with TaskUpdate, so the team can see who owns the work.")
+@scope("agent")
+forbid(principal, action in [Action::"Write", Action::"Edit"], resource)
+unless temporal { formerly within 8h Action::"TaskUpdate"::response{ input.status: "in_progress" } };

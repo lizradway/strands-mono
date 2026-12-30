@@ -1,0 +1,48 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "TaskUpdate|TaskCreate|Write|Edit|Bash|approve|release|claim|complete|assign|accept|plan|expand|record_finding|mcp__.*__approve|mcp__.*__release|mcp__.*__claim|mcp__.*__complete|mcp__.*__record_finding",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/pre-tool-use.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "TaskUpdate|TaskCreate|Write|Edit|Bash|approve|release|claim|complete|assign|accept|plan|expand|record_finding|mcp__.*__approve|mcp__.*__release|mcp__.*__claim|mcp__.*__complete|mcp__.*__record_finding",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/post-tool-use.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/brief.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

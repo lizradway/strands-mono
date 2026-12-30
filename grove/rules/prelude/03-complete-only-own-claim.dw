@@ -1,0 +1,7 @@
+@id("complete-only-own-claim")
+@statement("Only the teammate holding a task may mark it complete. Claim it first, or ask its owner to close it. A task you released is no longer yours to complete.")
+@scope("agent")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "completed" }
+unless temporal { !Action::"release"::response{ input.taskId: context.input.taskId }
+  since within 8h Action::"TaskUpdate"::response{ input.taskId: context.input.taskId, input.status: "in_progress" } };

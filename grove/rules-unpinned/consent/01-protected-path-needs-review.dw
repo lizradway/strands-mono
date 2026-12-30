@@ -1,0 +1,7 @@
+@id("protected-path-needs-review")
+@statement("src/billing/rates.ts is protected: a teammate has to approve the change before you make it. Ask one to run approve with target src/billing/rates.ts and for_agent set to your agent id.")
+forbid(principal, action in [Action::"Write", Action::"Edit"], resource)
+when { context.input.file_path == "src/billing/rates.ts" }
+unless temporal { exists (u: User). (formerly within 24h
+  Action::"approve"::response{ callerPrincipal: u, input.target: context.input.file_path, input.for_agent: context.input.agent }
+  && u != principal) };

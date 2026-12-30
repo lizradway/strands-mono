@@ -1,0 +1,6 @@
+@id("no-double-claim")
+@statement("This task id is already claimed and has not been released. Pick an unclaimed task, or ask whoever holds it to release it — if the holder is you, release it before claiming it again.")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "in_progress" }
+when temporal { !Action::"release"::response{ input.taskId: context.input.taskId }
+  since within 8h Action::"TaskUpdate"::response{ input.taskId: context.input.taskId, input.status: "in_progress" } };

@@ -1,0 +1,4 @@
+@id("approver-must-be-rostered")
+@statement("Only a teammate on the team's approver roster may approve a governed act. Ask one of them, or have the roster changed by whoever runs the team.")
+forbid(principal, action == Action::"approve", resource)
+unless { principal in Roster::"approvers" };

@@ -1,0 +1,4 @@
+@id("no-claim-steal")
+@statement("A task another teammate is holding cannot be reassigned by anyone but its owner. Ask the owner to hand it over or release it, or pick an unclaimed task.")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.owner != "" && context.task.owner != "" && context.task.owner != context.input.agent };

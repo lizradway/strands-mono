@@ -1,0 +1,8 @@
+@id("no-claim-steal")
+@statement("A task another teammate is holding cannot be reassigned by anyone but its owner. Ask the owner to hand it over or release it, or pick an unclaimed task.")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.owner != "" }
+when temporal { exists (u: User). ((!Action::"release"::response{ input.taskId: context.input.taskId }
+  since within 8h
+  Action::"TaskUpdate"::response{ callerPrincipal: u, input.taskId: context.input.taskId, input.status: "in_progress" })
+  && u != principal) };

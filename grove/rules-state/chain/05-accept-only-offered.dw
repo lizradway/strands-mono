@@ -1,0 +1,4 @@
+@id("accept-only-offered")
+@statement("A task can only be accepted after it has been offered to you. Ask a teammate to assign it, or pick one already offered.")
+forbid(principal, action == Action::"accept", resource)
+when { context.task.offeredTo != context.input.agent };

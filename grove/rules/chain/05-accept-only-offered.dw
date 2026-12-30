@@ -1,0 +1,5 @@
+@id("accept-only-offered")
+@statement("A task can only be accepted after it has been offered to you. Ask a teammate to assign it, or pick one already offered.")
+@scope("agent")
+forbid(principal, action == Action::"accept", resource)
+unless temporal { formerly within 8h Action::"assign"::response{ input.taskId: context.input.taskId } };

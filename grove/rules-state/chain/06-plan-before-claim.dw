@@ -1,0 +1,4 @@
+@id("plan-before-claim")
+@statement("Record how a task will be done with plan before claiming it, so the approach exists before the work does.")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "in_progress" && context.task.planned == false };

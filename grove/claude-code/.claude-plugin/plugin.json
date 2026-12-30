@@ -1,0 +1,65 @@
+{
+  "name": "checked-coordination",
+  "displayName": "Checked Coordination",
+  "version": "0.1.0",
+  "description": "Enforces agent-team coordination rules before each tool call, from a shared append-only group diary",
+  "author": {
+    "name": "Strands Agents"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "agent-teams",
+    "coordination",
+    "policy"
+  ],
+  "defaultEnabled": false,
+  "hooks": "./hooks/hooks.json",
+  "userConfig": {
+    "enforce": {
+      "type": "string",
+      "title": "Enforcement",
+      "description": "\"on\" or \"off\". With \"off\", calls are still recorded in the group diary but never vetoed, gated, or briefed \u2014 the control arm of an A/B.",
+      "default": "on"
+    },
+    "brief": {
+      "type": "string",
+      "title": "Pre-planning brief",
+      "description": "\"on\" or \"off\". With \"off\", every rule is still enforced but the brief that restates them before planning is not sent \u2014 the arm that says whether the restatement or the refusals do the work.",
+      "default": "on"
+    },
+    "pick_order": {
+      "type": "string",
+      "title": "Pick order hint",
+      "description": "\"off\", \"on\", or \"dealt\". With \"on\" the claim state names the lowest-numbered free task to whoever is reading, which measured worse than no hint at all: every member reads one answer, so a collision recurs in lockstep rather than resolving. With \"dealt\" the free list is offset by the member's seat on the roster and skips what that member was already refused, so two members at one diary state are sent at different tasks — which measured as neither better nor worse than no hint, so \"off\" is the default and the hint is not worth turning on without new evidence.",
+      "default": "off"
+    },
+    "board": {
+      "type": "string",
+      "title": "Findings board",
+      "description": "\"on\" or \"off\". With \"off\", a teammate can still record a finding and its subject and evidence are still checked, but no teammate is ever shown one — so both arms pay for writing findings and only one arm reads them.",
+      "default": "on"
+    },
+    "rules_dir": {
+      "type": "directory",
+      "title": "Rules directory",
+      "description": "Directory of .dw coordination rules, or a comma-separated list of them. Defaults to the rules the plugin ships with."
+    },
+    "agent": {
+      "type": "string",
+      "title": "This member's identity",
+      "description": "The name this session acts under, for a team run as one session per member. Ignored for a teammate the host already names. Defaults to \"lead\".",
+      "default": "lead"
+    },
+    "roster": {
+      "type": "string",
+      "title": "Approvers",
+      "description": "Comma-separated agent identities allowed to approve a teammate's governed act. Empty means nobody can, so rules that require an approval forbid the act outright."
+    },
+    "resident": {
+      "type": "string",
+      "title": "Resident engine",
+      "description": "\"on\" or \"off\". With \"off\", every hook compiles the rules in its own process \u2014 the same verdict, an order of magnitude slower.",
+      "default": "on"
+    }
+  }
+}

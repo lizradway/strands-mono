@@ -1,0 +1,13 @@
+{
+  "name": "grove-checked-coordination",
+  "private": true,
+  "type": "module",
+  "description": "Checked coordination for a team of agents: a Dogwood-backed decision layer and the eval harness that measures it",
+  "dependencies": {
+    "@aws/dogwood-wasm": "~1.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}

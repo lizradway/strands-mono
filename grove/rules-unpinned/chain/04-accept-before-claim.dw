@@ -1,0 +1,6 @@
+@id("accept-before-claim")
+@statement("Take up a task with accept before claiming it, so the team can tell an offer apart from work in progress.")
+forbid(principal, action == Action::"TaskUpdate", resource)
+when { context.input.status == "in_progress" }
+unless temporal { formerly within 8h
+  Action::"accept"::response{ callerPrincipal: principal, input.taskId: context.input.taskId } };

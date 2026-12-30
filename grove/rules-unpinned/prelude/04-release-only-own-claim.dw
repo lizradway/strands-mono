@@ -1,0 +1,5 @@
+@id("release-only-own-claim")
+@statement("Only a task you are holding can be released. Claim it first, or leave it to the teammate who holds it — a task you already released is not yours to release again.")
+forbid(principal, action == Action::"release", resource)
+unless temporal { !Action::"release"::response{ callerPrincipal: principal, input.taskId: context.input.taskId }
+  since within 8h Action::"TaskUpdate"::response{ callerPrincipal: principal, input.taskId: context.input.taskId, input.status: "in_progress" } };
