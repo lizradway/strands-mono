@@ -37,9 +37,9 @@ than Claude Code would hit all three:
 Inverting those is a dependency change, not a move: the host would pass its catalog, data root, and
 options into the layer instead of the layer reading them. Nothing else in `lib/` knows what a hook is.
 
-**The code calls the durable log a diary** (`lib/diary.mjs`, `diaryPath()`). It is the same thing the
-design calls the Dogwood durable log: one append-only JSON-lines file per project, replayed into a
-freshly compiled rule set on every decision.
+**The code calls the durable log a diary** — the module, the function, the data directory, and
+[LAYER.md](LAYER.md) all say diary. It is the same thing the design calls the Dogwood durable log: one
+append-only JSON-lines file per project, replayed into a freshly compiled rule set on every decision.
 
 ## Running it
 

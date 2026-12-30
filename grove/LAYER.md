@@ -37,7 +37,7 @@ everyone, a release says the work is still open and is now somebody else's.
 | Hook               | Script              | Role                                                                                                      |
 | ------------------ | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | `PreToolUse`       | `pre-tool-use.mjs`  | Decides the call; denies with the rule's own statement as the reason                                      |
-| `PostToolUse`      | `post-tool-use.mjs` | Records the completed call in the group diary, and delivers the note advice left for it             |
+| `PostToolUse`      | `post-tool-use.mjs` | Records the completed call in the group diary, and delivers the note advice left for it                   |
 | `UserPromptSubmit` | `brief.mjs`         | Puts the rules, the current claim table, and recent teammate writes in front of the agent before it plans |
 
 **The group diary** is the piece the host does not provide. A hook runs as a
@@ -126,11 +126,12 @@ be confused with the model inferring the advice:
   raised rather than obeyed silently or ignored.
 - In neither session did it treat the note as a refusal, retry, or undo the call.
 
-What that does **not** establish is that advice changes outcomes. No A/B arm
-carried an advisory rule, so the tier has a working channel and no outcome
-measurement.
+What that does **not** establish is that advice changes outcomes. One arm pair
+isolates it — `G` carries this set and `L` is the same install without it — and
+removing it changed nothing measurable at seven trials an arm. The tier has a
+working channel and a null result, not an outcome.
 
-`rules/prelude/05-prefer-plan-before-claim.dw` is the tier's reason for existing:
+`rules/advice/01-prefer-plan-before-claim.dw` is the tier's reason for existing:
 it is the chain rule that gates claiming on a recorded plan, which cannot ship
 enforced because no live session emits `plan`. Drop the annotation and the same
 four lines block instead.
@@ -141,12 +142,12 @@ four lines block instead.
 three things is true. A correction given as a rule and stored as advice is a rule
 nobody enforces, which is the worse of the two mistakes.
 
-| Write it as a **hard rule** when                          | Write it as **advice** when                                  |
-| --------------------------------------------------------- | ------------------------------------------------------------------ |
-| The act is wrong, not just ill-advised                     | The correction is about _how_, not _whether_ — "prefer", "try to"    |
-| Somebody else bears the cost of breaking it                | The actor bears it, and may reasonably decide the trade differently  |
-| An exception should need an approval, not a judgment call   | The right call is sometimes to ignore it, and nobody can override    |
-| The precondition names an act the team actually performs   | It names an act no session emits, so enforcing it blocks the verb forever |
+| Write it as a **hard rule** when                          | Write it as **advice** when                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| The act is wrong, not just ill-advised                    | The correction is about _how_, not _whether_ — "prefer", "try to"         |
+| Somebody else bears the cost of breaking it               | The actor bears it, and may reasonably decide the trade differently       |
+| An exception should need an approval, not a judgment call | The right call is sometimes to ignore it, and nobody can override         |
+| The precondition names an act the team actually performs  | It names an act no session emits, so enforcing it blocks the verb forever |
 
 The last row is the mechanical one, and it is how the tier earns its place rather
 than being a politeness setting: a precondition whose escape no session can reach
@@ -219,7 +220,7 @@ Dogwood policy, composed over a base permit so it can only ever restrict. The
 `@statement` is what the model reads when the rule stops a call, so write it as
 the instruction you would have given.
 
-Six rule sets ship, and `rules_dir` takes a comma-separated list of them:
+Seven rule sets ship, and `rules_dir` takes a comma-separated list of them:
 
 | Set         | On by default | What it needs                                                             |
 | ----------- | ------------- | ------------------------------------------------------------------------- |
@@ -229,6 +230,7 @@ Six rule sets ship, and `rules_dir` takes a comma-separated list of them:
 | `consent`   | no            | the `approve` verb, served by the plugin's own MCP server                 |
 | `quorum`    | no            | the same, with k = 2                                                      |
 | `chain`     | no            | `accept` and `plan`, which nothing emits — enabling it denies every claim |
+| `advice`    | no            | nothing — one advisory rule, which reports and never blocks               |
 
 ## The verbs the plugin mints: `approve` and `release`
 
@@ -396,6 +398,11 @@ nick  approve      {target: 'src/billing/rates.ts', for_agent: 'w1'}
 
 ## The A/B
 
+**This section is the narrow run only** — one protected file, three sessions,
+`ab/run.mjs`. The broad one is `ab/team-run.mjs`, eleven arms over a multi-file
+build, and what its trials settled is in
+[`ab/HARD-WORKLOAD.md`](ab/HARD-WORKLOAD.md).
+
 The plugin is also the instrument for testing itself. `PostToolUse` records
 identically whether or not rules are enforced, so both arms are observed the same
 way and a drop in hazard counts cannot be a drop in observations.
@@ -412,7 +419,7 @@ way and a drop in hazard counts cannot be a drop in observations.
 
 **Rules are stated in the spawn prompt in both arms.** The variable under test is
 whether the constraints are _checked_, not whether the team knows them. This
-mirrors the condition design in [`../teamscale-eval.mts`](../teamscale-eval.mts),
+mirrors the condition design in the Strands-side `teamscale-eval.mts` harness,
 where the same prompt runs in every arm so the measurement is what the machinery
 adds over knowing the rules.
 
@@ -475,10 +482,11 @@ Totals, pooled, per arm (`A` n=3, `L` and `T` n=9):
   ```
 
   At 7 s the only approval in existence named `alice`. Arm `L` asks whether an
-  approval exists *for the file*; arm `T` asks whether one *names the writer*. The
+  approval exists _for the file_; arm `T` asks whether one _names the writer_. The
   approval that would have authorized carol arrived five seconds after her write.
   One occurrence in nine trials — a single event, and the mechanism is exactly the
   one the beneficiary binding was written for.
+
 - **Cost separates the two checked arms; wall-clock does not.** Paired by trial, `T`
   cost less in 8 of 9 pairs (sign test p = 0.039) and spent fewer output tokens in
   6 of 9 (p = 0.51). Median wall-clock is a coin flip (5 of 9, p = 1.00). The
@@ -502,10 +510,10 @@ still has a verified channel and no outcome measurement.
 
 Measured on this machine, per gated tool call:
 
-| Path                                          | Cost       |
-| --------------------------------------------- | ---------- |
-| `PreToolUse` (decides)                        | ~0.9–1.3 s |
-| `PostToolUse` (records, no policy engine)      | ~0.1 s     |
+| Path                                      | Cost       |
+| ----------------------------------------- | ---------- |
+| `PreToolUse` (decides)                    | ~0.9–1.3 s |
+| `PostToolUse` (records, no policy engine) | ~0.1 s     |
 
 The decision itself is not the cost. Authorizer construction is ~10 ms and a
 replayed event ~2 ms; the ~0.8 s floor is **wasm instantiation in a fresh
